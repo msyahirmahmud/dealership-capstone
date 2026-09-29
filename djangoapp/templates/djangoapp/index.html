@@ -7,28 +7,33 @@
     <script>
         async function fetchDealers() {
             let state = document.getElementById("state-filter").value;
-            let url = "http://localhost:3030/fetchDealers";
+            let url = "/get_dealers/";
             if (state !== "All") {
-                url = `http://localhost:3030/fetchDealers/${state}`;
+                url = `/get_dealers/${state}`;
             }
             
-            const response = await fetch(url);
-            const dealers = await response.json();
-            
-            let tbody = document.getElementById("dealers-list");
-            tbody.innerHTML = "";
-            dealers.forEach(dealer => {
-                let tr = document.createElement("tr");
-                tr.innerHTML = `
-                    <td>${dealer.id}</td>
-                    <td><a href="/dealer/${dealer.id}">${dealer.full_name}</a></td>
-                    <td>${dealer.city}</td>
-                    <td>${dealer.address}</td>
-                    <td>${dealer.zip}</td>
-                    <td>${dealer.state}</td>
-                `;
-                tbody.appendChild(tr);
-            });
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const dealers = data.dealers || [];
+                
+                let tbody = document.getElementById("dealers-list");
+                tbody.innerHTML = "";
+                dealers.forEach(dealer => {
+                    let tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${dealer.id}</td>
+                        <td><a href="/dealer_page/${dealer.id}">${dealer.full_name}</a></td>
+                        <td>${dealer.city}</td>
+                        <td>${dealer.address}</td>
+                        <td>${dealer.zip}</td>
+                        <td>${dealer.state}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                console.error("Failed to fetch dealers", error);
+            }
         }
         
         window.onload = () => {
@@ -42,8 +47,8 @@
                 `;
             } else {
                 document.getElementById('auth-nav').innerHTML = `
-                    <a class="btn btn-outline-primary mr-2" href="/login">Login</a>
-                    <a class="btn btn-primary" href="/register">Sign Up</a>
+                    <a class="btn btn-outline-primary mr-2" href="/login/">Login</a>
+                    <a class="btn btn-primary" href="/register/">Sign Up</a>
                 `;
             }
         };
@@ -61,8 +66,8 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav mr-auto">
                 <li class="nav-item active"><a class="nav-link" href="/">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
-                <li class="nav-item"><a class="nav-link" href="/contact">Contact Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about/">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="/contact/">Contact Us</a></li>
             </ul>
             <div id="auth-nav"></div>
         </div>
@@ -76,7 +81,6 @@
                 <option value="Kansas">Kansas</option>
                 <option value="California">California</option>
                 <option value="Texas">Texas</option>
-                <!-- Populate other states as needed -->
             </select>
         </div>
         <table class="table table-striped">

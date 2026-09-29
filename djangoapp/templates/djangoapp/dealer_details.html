@@ -8,39 +8,49 @@
         const dealerId = window.location.pathname.split("/").pop();
         
         async function fetchDealerDetails() {
-            const response = await fetch(`http://localhost:3030/fetchDealer/${dealerId}`);
-            const data = await response.json();
-            const dealer = data[0];
-            document.getElementById("dealer-name").innerText = dealer.full_name;
-            document.getElementById("dealer-address").innerText = `${dealer.address}, ${dealer.city}, ${dealer.state} ${dealer.zip}`;
+            try {
+                const response = await fetch(`/dealer/${dealerId}`);
+                const data = await response.json();
+                const dealer = data.dealer[0];
+                document.getElementById("dealer-name").innerText = dealer.full_name;
+                document.getElementById("dealer-address").innerText = `${dealer.address}, ${dealer.city}, ${dealer.state} ${dealer.zip}`;
+            } catch (error) {
+                console.error("Error fetching details", error);
+            }
         }
         
         async function fetchReviews() {
-            const response = await fetch(`http://localhost:3030/fetchReviews/dealer/${dealerId}`);
-            const reviews = await response.json();
-            
-            let reviewsContainer = document.getElementById("reviews-list");
-            reviewsContainer.innerHTML = "";
-            
-            for (let review of reviews) {
-                // Fetch sentiment for the review text
-                const sentimentRes = await fetch(`http://localhost:5000/analyze?text=${encodeURIComponent(review.review)}`);
-                const sentimentData = await sentimentRes.json();
-                const emoji = sentimentData.sentiment === 'positive' ? '😊' : (sentimentData.sentiment === 'negative' ? '😞' : '😐');
+            try {
+                const response = await fetch(`/reviews/dealer/${dealerId}`);
+                const data = await response.json();
+                const reviews = data.reviews || [];
                 
-                let card = document.createElement("div");
-                card.className = "card mt-3";
-                card.innerHTML = `
-                    <div class="card-header">
-                        ${review.car_make} ${review.car_model} (${review.car_year})
-                    </div>
-                    <div class="card-body">
-                        <h5 class="card-title">${review.name} - ${emoji}</h5>
-                        <p class="card-text">${review.review}</p>
-                        <p class="card-text"><small class="text-muted">Purchased: ${review.purchase ? 'Yes' : 'No'} | Date: ${review.purchase_date}</small></p>
-                    </div>
-                `;
-                reviewsContainer.appendChild(card);
+                let reviewsContainer = document.getElementById("reviews-list");
+                reviewsContainer.innerHTML = "";
+                
+                for (let review of reviews) {
+                    // Use a badge for the sentiment text instead of emojis
+                    let sentimentBadgeClass = "badge-secondary";
+                    if (review.sentiment === 'positive') sentimentBadgeClass = "badge-success";
+                    if (review.sentiment === 'negative') sentimentBadgeClass = "badge-danger";
+                    
+                    let card = document.createElement("div");
+                    card.className = "card mt-3";
+                    card.innerHTML = `
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>${review.car_make} ${review.car_model} (${review.car_year})</span>
+                            <span class="badge ${sentimentBadgeClass}">${review.sentiment}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${review.name}</h5>
+                            <p class="card-text">${review.review}</p>
+                            <p class="card-text"><small class="text-muted">Purchased: ${review.purchase ? 'Yes' : 'No'} | Date: ${review.purchase_date}</small></p>
+                        </div>
+                    `;
+                    reviewsContainer.appendChild(card);
+                }
+            } catch (error) {
+                console.error("Error fetching reviews", error);
             }
         }
         
@@ -51,7 +61,7 @@
             let username = sessionStorage.getItem('username');
             if (username) {
                 document.getElementById('auth-action').innerHTML = `
-                    <a class="btn btn-primary mt-3" href="/review/${dealerId}">Write a Review</a>
+                    <a class="btn btn-primary mt-3" href="/review_page/${dealerId}">Write a Review</a>
                 `;
             }
         };

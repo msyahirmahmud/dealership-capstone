@@ -42,18 +42,20 @@
                 car_year: parseInt(carYear)
             };
             
-            await fetch('http://localhost:3030/insert_review', {
+            // Post to the Django proxy API
+            await fetch('/add_review/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             
-            window.location.href = `/dealer/${dealerId}`;
+            // Redirect back to dealer page
+            window.location.href = `/dealer_page/${dealerId}`;
         }
         
         window.onload = () => {
             if (!sessionStorage.getItem('username')) {
-                window.location.href = "/login";
+                window.location.href = "/login/";
             }
             fetchCars();
             document.getElementById("review-form").addEventListener("submit", submitReview);

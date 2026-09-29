@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About Us</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <script>
+        window.onload = () => {
+            let username = sessionStorage.getItem('username');
+            if (username) {
+                document.getElementById('auth-nav').innerHTML = `
+                    <span class="navbar-text mr-3">Welcome, ${username}</span>
+                    <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
+                `;
+            } else {
+                document.getElementById('auth-nav').innerHTML = `
+                    <a class="btn btn-outline-primary mr-2" href="/login/">Login</a>
+                    <a class="btn btn-primary" href="/register/">Sign Up</a>
+                `;
+            }
+        };
+
+        async function logout() {
+            sessionStorage.removeItem('username');
+            await fetch('/logout/');
+            window.location.reload();
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="/">Best Cars</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item active"><a class="nav-link" href="/about/">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="/contact/">Contact Us</a></li>
+            </ul>
+            <div id="auth-nav"></div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h1>About Best Cars Dealership</h1>
+        <hr>
+        <p class="lead">Welcome to Best Cars dealership, a national dealership with locations across the United States!</p>
+        <p>Our mission is to provide the finest selection of vehicles and the best customer experience in the industry. Whether you are looking for a reliable family sedan, a rugged truck, or a sporty coupe, we have the perfect vehicle to meet your needs and exceed your expectations.</p>
+        <p>With decades of experience and a passionate team of automotive experts, Best Cars ensures that every customer drives away with a smile. We believe in transparency, honesty, and making the car buying process as smooth as possible.</p>
+    </div>
+</body>
+</html>

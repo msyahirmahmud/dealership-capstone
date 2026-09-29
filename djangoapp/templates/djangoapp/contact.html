@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <script>
+        window.onload = () => {
+            let username = sessionStorage.getItem('username');
+            if (username) {
+                document.getElementById('auth-nav').innerHTML = `
+                    <span class="navbar-text mr-3">Welcome, ${username}</span>
+                    <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
+                `;
+            } else {
+                document.getElementById('auth-nav').innerHTML = `
+                    <a class="btn btn-outline-primary mr-2" href="/login/">Login</a>
+                    <a class="btn btn-primary" href="/register/">Sign Up</a>
+                `;
+            }
+        };
+
+        async function logout() {
+            sessionStorage.removeItem('username');
+            await fetch('/logout/');
+            window.location.reload();
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="/">Best Cars</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about/">About Us</a></li>
+                <li class="nav-item active"><a class="nav-link" href="/contact/">Contact Us</a></li>
+            </ul>
+            <div id="auth-nav"></div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h1>Contact Us</h1>
+        <hr>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h4>Get in Touch</h4>
+                <p>We would love to hear from you. Please reach out with any questions, comments, or feedback!</p>
+                <ul class="list-unstyled">
+                    <li><strong>Email:</strong> support@bestcars.com</li>
+                    <li><strong>Phone:</strong> (123) 456-7890</li>
+                    <li><strong>Customer Support:</strong> Monday - Friday, 9:00 AM - 5:00 PM EST</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Corporate Headquarters</h5>
+                        <p class="card-text">
+                            Best Cars Dealership Inc.<br>
+                            1234 Autoplex Way<br>
+                            Suite 100<br>
+                            Detroit, MI 48226
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

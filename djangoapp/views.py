@@ -16,7 +16,10 @@ def contact_view(request):
 
 @csrf_exempt
 def login_user(request):
-    # parse the JSON payload
+    if request.method == 'GET':
+        return render(request, 'djangoapp/login.html')
+        
+    # parse the JSON payload for POST
     req_data = json.loads(request.body)
     usr = req_data['userName']
     pwd = req_data['password']
@@ -36,6 +39,9 @@ def logout_request(request):
 
 @csrf_exempt
 def registration(request):
+    if request.method == 'GET':
+        return render(request, 'djangoapp/register.html')
+        
     payload = json.loads(request.body)
     usr = payload['userName']
     pwd = payload['password']
@@ -83,13 +89,13 @@ def get_cars(request):
 # Proxy Services
 # -----------------
 def get_dealers(request, state="All"):
-    if state == "All":
-        api_url = "/fetchDealers"
-    else:
-        api_url = "/fetchDealers/" + state
-        
-    # print(f"calling express backend at {api_url}")
+    api_url = "/fetchDealers"
     dealers_data = get_request(api_url)
+    
+    if dealers_data and state != "All":
+        # filter the data locally based on state
+        dealers_data = [dealer for dealer in dealers_data if dealer.get('state') == state]
+        
     return JsonResponse({"status": 200, "dealers": dealers_data if dealers_data else []})
 
 def get_dealer_details(request, dealer_id):

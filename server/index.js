@@ -58,8 +58,13 @@ app.get('/fetchReview/dealer/:id', async (req, res) => {
     }
 });
 
-app.post('/insertReview', express.raw({ type: '*/*' }), async (req, res) => {
-    const rawData = JSON.parse(req.body);
+app.post('/insertReview', async (req, res) => {
+    let rawData = req.body;
+    // ensure it's a parsed object (handle case if raw text is sent accidentally)
+    if (typeof rawData === 'string' || Buffer.isBuffer(rawData)) {
+        rawData = JSON.parse(rawData.toString());
+    }
+
     // get the highest id to increment
     const docs = await Review.find().sort( { id: -1 } );
     let nextId = docs.length > 0 ? docs[0].id + 1 : 1;
@@ -78,7 +83,7 @@ app.post('/insertReview', express.raw({ type: '*/*' }), async (req, res) => {
     
     try {
         const saved = await newReview.save();
-        // console.log("review saved:", saved);
+        console.log("review saved successfully!");
         res.json(saved);
     } catch (error) {
         console.log("could not save review", error);
