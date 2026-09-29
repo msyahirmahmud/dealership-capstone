@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # The Django Application
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+      - backend_url=http://express-server:3030
+      - sentiment_analyzer_url=http://sentiment-analyzer:5000/
+    depends_on:
+      - express-server
+      - sentiment-analyzer
+
+  # The Express Mongo Service (Dealerships & Reviews)
+  express-server:
+    build: ./server
+    ports:
+      - "3030:3030"
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/dealershipsDB
+    depends_on:
+      - mongo
+
+  # MongoDB for the Express Server
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+
+  # The Sentiment Analyzer Service
+  sentiment-analyzer:
+    build: ./microservices/sentiment_analyzer
+    ports:
+      - "5000:5000"

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Write a Review</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <script>
+        const dealerId = window.location.pathname.split("/").pop();
+        
+        async function fetchCars() {
+            const response = await fetch(`/get_cars/`);
+            const data = await response.json();
+            const carSelect = document.getElementById("car-select");
+            
+            data.CarModels.forEach(car => {
+                let option = document.createElement("option");
+                option.value = `${car.CarMake}-${car.CarModel}`;
+                option.text = `${car.CarMake} ${car.CarModel}`;
+                carSelect.appendChild(option);
+            });
+        }
+        
+        async function submitReview(e) {
+            e.preventDefault();
+            const name = sessionStorage.getItem('username');
+            const reviewText = document.getElementById("review-text").value;
+            const purchase = document.getElementById("purchase-checkbox").checked;
+            const purchaseDate = document.getElementById("purchase-date").value;
+            const carSelect = document.getElementById("car-select").value.split("-");
+            const carMake = carSelect[0];
+            const carModel = carSelect[1];
+            const carYear = document.getElementById("car-year").value;
+            
+            const payload = {
+                name: name,
+                dealership: parseInt(dealerId),
+                review: reviewText,
+                purchase: purchase,
+                purchase_date: purchaseDate,
+                car_make: carMake,
+                car_model: carModel,
+                car_year: parseInt(carYear)
+            };
+            
+            await fetch('http://localhost:3030/insert_review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            window.location.href = `/dealer/${dealerId}`;
+        }
+        
+        window.onload = () => {
+            if (!sessionStorage.getItem('username')) {
+                window.location.href = "/login";
+            }
+            fetchCars();
+            document.getElementById("review-form").addEventListener("submit", submitReview);
+        };
+    </script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>Write a Review</h1>
+        <form id="review-form" class="mt-4">
+            <div class="form-group">
+                <label>Review</label>
+                <textarea id="review-text" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="purchase-checkbox">
+                <label class="form-check-label">Did you purchase a car?</label>
+            </div>
+            <div class="form-group">
+                <label>Purchase Date</label>
+                <input type="date" id="purchase-date" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Car Make and Model</label>
+                <select id="car-select" class="form-control" required>
+                    <option value="">Select a Car</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Car Year</label>
+                <input type="number" id="car-year" class="form-control" min="2015" max="2025" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+        </form>
+    </div>
+</body>
+</html>
