@@ -11,33 +11,37 @@ const port = 3030;
 app.use(cors());
 app.use(express.json());
 
+// connect to the db, fallback to local if env is missing
 mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/dealershipsDB', { useNewUrlParser: true, useUnifiedTopology: true })
-    .then(() => console.log('MongoDB connected'))
-    .catch(err => console.log(err));
+    .then(() => console.log('MongoDB connected successfully!'))
+    .catch(err => console.log("DB connection error:", err));
 
 app.get('/fetchDealers', async (req, res) => {
+    // console.log("someone hit the fetchDealers endpoint");
     try {
-        const dealers = await Dealership.find();
-        res.status(200).json(dealers);
+        const allDealers = await Dealership.find();
+        res.status(200).json(allDealers);
     } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Error fetching dealers' });
     }
 });
 
 app.get('/fetchDealer/:id', async (req, res) => {
     try {
-        const id = parseInt(req.params.id);
-        const dealer = await Dealership.findOne({ id: id });
-        res.status(200).json([dealer]);
+        const dealerId = parseInt(req.params.id);
+        // find one by ID
+        const singleDealer = await Dealership.findOne({ id: dealerId });
+        res.status(200).json([singleDealer]);
     } catch (error) {
-        res.status(500).json({ error: 'Error fetching dealer' });
+        res.status(500).json({ error: 'Error fetching dealer details' });
     }
 });
 
 app.get('/fetchReviews', async (req, res) => {
     try {
-        const reviews = await Review.find();
-        res.status(200).json(reviews);
+        const allReviews = await Review.find();
+        res.status(200).json(allReviews);
     } catch (error) {
         res.status(500).json({ error: 'Error fetching reviews' });
     }
@@ -45,36 +49,39 @@ app.get('/fetchReviews', async (req, res) => {
 
 app.get('/fetchReview/dealer/:id', async (req, res) => {
     try {
-        const id = parseInt(req.params.id);
-        const reviews = await Review.find({ dealership: id });
-        res.status(200).json(reviews);
+        const targetId = parseInt(req.params.id);
+        console.log("fetching reviews for dealer", targetId);
+        const reviewsFound = await Review.find({ dealership: targetId });
+        res.status(200).json(reviewsFound);
     } catch (error) {
         res.status(500).json({ error: 'Error fetching reviews' });
     }
 });
 
 app.post('/insertReview', express.raw({ type: '*/*' }), async (req, res) => {
-    const data = JSON.parse(req.body);
-    const documents = await Review.find().sort( { id: -1 } );
-    let new_id = documents.length > 0 ? documents[0].id + 1 : 1;
+    const rawData = JSON.parse(req.body);
+    // get the highest id to increment
+    const docs = await Review.find().sort( { id: -1 } );
+    let nextId = docs.length > 0 ? docs[0].id + 1 : 1;
     
-    const review = new Review({
-        id: new_id,
-        name: data.name,
-        dealership: data.dealership,
-        review: data.review,
-        purchase: data.purchase,
-        purchase_date: data.purchase_date,
-        car_make: data.car_make,
-        car_model: data.car_model,
-        car_year: data.car_year,
+    const newReview = new Review({
+        id: nextId,
+        name: rawData.name,
+        dealership: rawData.dealership,
+        review: rawData.review,
+        purchase: rawData.purchase,
+        purchase_date: rawData.purchase_date,
+        car_make: rawData.car_make,
+        car_model: rawData.car_model,
+        car_year: rawData.car_year,
     });
     
     try {
-        const savedReview = await review.save();
-        res.json(savedReview);
+        const saved = await newReview.save();
+        // console.log("review saved:", saved);
+        res.json(saved);
     } catch (error) {
-        console.log(error);
+        console.log("could not save review", error);
         res.status(500).json({ error: 'Error inserting review' });
     }
 });
