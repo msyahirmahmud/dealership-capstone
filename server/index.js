@@ -12,7 +12,7 @@ app.use(cors());
 app.use(express.json());
 
 // connect to the db, fallback to local if env is missing
-mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/dealershipsDB', { useNewUrlParser: true, useUnifiedTopology: true })
+mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/dealershipsDB')
     .then(() => console.log('MongoDB connected successfully!'))
     .catch(err => console.log("DB connection error:", err));
 
