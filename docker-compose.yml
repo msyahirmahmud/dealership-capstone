@@ -1,5 +1,6 @@
 version: '3.8'
 
+# Ports are only reachable from this machine: the database and API have no login of their own
 services:
   # The Django Application
   web:
@@ -8,7 +9,7 @@ services:
     volumes:
       - .:/app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - DEBUG=1
       - backend_url=http://express-server:3030
@@ -21,7 +22,7 @@ services:
   express-server:
     build: ./server
     ports:
-      - "3030:3030"
+      - "127.0.0.1:3030:3030"
     environment:
       - MONGO_URL=mongodb://mongo:27017/dealershipsDB
     depends_on:
@@ -31,10 +32,10 @@ services:
   mongo:
     image: mongo:latest
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
 
   # The Sentiment Analyzer Service
   sentiment-analyzer:
     build: ./microservices/sentiment_analyzer
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"

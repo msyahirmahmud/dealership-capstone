@@ -1,9 +1,11 @@
 from django.shortcuts import render
-from django.http import HttpResponse, JsonResponse
+from django.http import JsonResponse
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.models import User
 import json
-from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_http_methods, require_POST
 from .models import CarMake, CarModel
 from .restapis import get_request, analyze_review_sentiments, post_review
 
@@ -14,7 +16,7 @@ def about_view(request):
 def contact_view(request):
     return render(request, 'djangoapp/contact.html')
 
-@csrf_exempt
+@require_http_methods(['GET', 'POST'])
 def login_user(request):
     if request.method == 'GET':
         return render(request, 'djangoapp/login.html')
@@ -33,11 +35,12 @@ def login_user(request):
         resp["status"] = "Authenticated"
     return JsonResponse(resp)
 
+@require_POST
 def logout_request(request):
     logout(request)
     return JsonResponse({"userName": ""})
 
-@csrf_exempt
+@require_http_methods(['GET', 'POST'])
 def registration(request):
     if request.method == 'GET':
         return render(request, 'djangoapp/register.html')
@@ -59,6 +62,11 @@ def registration(request):
         print("Looks like a new user!")
         
     if not exists:
+        # create_user() does not run AUTH_PASSWORD_VALIDATORS by itself
+        try:
+            validate_password(pwd, User(username=usr, first_name=f_name, last_name=l_name, email=mail))
+        except ValidationError as error:
+            return JsonResponse({"userName": usr, "error": " ".join(error.messages)})
         new_usr = User.objects.create_user(
             username=usr,
             first_name=f_name,
@@ -123,10 +131,12 @@ def get_dealer_reviews(request, dealer_id):
     else:
         return JsonResponse({"status": 400, "message": "Bad Request"})
 
-@csrf_exempt
+@require_POST
 def add_review(request):
     if not request.user.is_anonymous:
         parsed_data = json.loads(request.body)
+        # The author is whoever is logged in, not whatever name the browser sends
+        parsed_data['name'] = request.user.username
         try:
             post_review(parsed_data)
             return JsonResponse({"status": 200})
