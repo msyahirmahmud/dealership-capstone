@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>National Car Dealership</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <script>
         async function fetchDealers() {
             let state = document.getElementById("state-filter").value;
@@ -21,14 +21,13 @@
                 tbody.innerHTML = "";
                 dealers.forEach(dealer => {
                     let tr = document.createElement("tr");
-                    tr.innerHTML = `
-                        <td>${dealer.id}</td>
-                        <td><a href="/dealer_page/${dealer.id}">${dealer.full_name}</a></td>
-                        <td>${dealer.city}</td>
-                        <td>${dealer.address}</td>
-                        <td>${dealer.zip}</td>
-                        <td>${dealer.state}</td>
-                    `;
+                    // textContent, so stored data can't run as HTML
+                    const link = document.createElement("a");
+                    link.href = `/dealer_page/${encodeURIComponent(dealer.id)}`;
+                    link.textContent = dealer.full_name;
+                    [dealer.id, link, dealer.city, dealer.address, dealer.zip, dealer.state].forEach(value => {
+                        tr.insertCell().append(value);
+                    });
                     tbody.appendChild(tr);
                 });
             } catch (error) {
@@ -42,9 +41,10 @@
             let username = sessionStorage.getItem('username');
             if (username) {
                 document.getElementById('auth-nav').innerHTML = `
-                    <span class="navbar-text mr-3">Welcome, ${username}</span>
+                    <span class="navbar-text mr-3" id="welcome"></span>
                     <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
                 `;
+                document.getElementById('welcome').textContent = `Welcome, ${username}`;
             } else {
                 document.getElementById('auth-nav').innerHTML = `
                     <a class="btn btn-outline-primary mr-2" href="/login/">Login</a>
@@ -55,7 +55,7 @@
 
         async function logout() {
             sessionStorage.removeItem('username');
-            await fetch('/logout/');
+            await fetch('/logout/', { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } });
             window.location.reload();
         }
     </script>

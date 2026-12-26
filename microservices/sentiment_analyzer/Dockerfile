@@ -1,12 +1,14 @@
-FROM node:20-bullseye-slim
+FROM node:24-bookworm-slim
 
 WORKDIR /app
 
-COPY package.json .
-RUN npm install
+COPY package*.json ./
+RUN npm ci --omit=dev
 
 COPY . .
 
 EXPOSE 5000
+
+USER node
 
 CMD [ "node", "index.js" ]

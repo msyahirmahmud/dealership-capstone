@@ -1,14 +1,12 @@
 /*jshint esversion: 8 */
 const express = require('express');
 const mongoose = require('mongoose');
-const cors = require('cors');
 const Dealership = require('./database/dealership');
 const Review = require('./database/review');
 
 const app = express();
 const port = 3030;
 
-app.use(cors());
 app.use(express.json());
 
 // connect to the db, fallback to local if env is missing
